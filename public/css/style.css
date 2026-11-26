@@ -1,0 +1,207 @@
+/* Custom Styles for Simple Shop Management System */
+:root {
+  --primary-color: #0d6efd;
+  --body-bg: #f8f9fa;
+  --card-border-radius: 0.75rem;
+}
+
+/* 1. Scrollbar & Layout Thrashing Prevention */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #2b2f38;
+  background-color: var(--body-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Fluid Heading Typography for Mobile */
+@media (max-width: 575.98px) {
+  h1, .h1 { font-size: 1.65rem !important; }
+  h2, .h2 { font-size: 1.4rem !important; }
+  h3, .h3 { font-size: 1.25rem !important; }
+  h4, .h4 { font-size: 1.1rem !important; }
+  .display-1 { font-size: 3.5rem !important; }
+}
+
+/* Touch-friendly buttons and inputs on mobile */
+@media (max-width: 767.98px) {
+  .btn {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .form-control, .form-select {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* Navbar Mobile Drawer Enhancements */
+@media (max-width: 991.98px) {
+  .navbar-collapse {
+    background-color: #212529;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .navbar-nav .nav-link {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.375rem;
+  }
+  .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .mobile-user-profile {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1rem;
+    margin-top: 0.75rem;
+  }
+}
+
+/* 4. Stabilized CSS Transitions (Prevents Repaint & Hover Jitter Loops) */
+.product-card {
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--card-border-radius);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, box-shadow;
+}
+
+.product-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Hit area extension to prevent hover exit/re-enter jitter loop */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0 0 0;
+  pointer-events: none;
+}
+.product-card:hover::after {
+  pointer-events: auto;
+}
+
+/* Stable Image Containers with Fixed Aspect Ratio / Dimensions */
+.product-card-img-wrapper {
+  height: 200px;
+  background-color: #f1f5f9;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-card-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 575.98px) {
+  .product-card-img-wrapper {
+    height: 180px;
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.thumbnail-box {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+  transform: translateZ(0);
+}
+
+.thumbnail-box:hover {
+  border-color: #0d6efd !important;
+  transform: scale(1.04);
+}
+
+/* Responsive Table Styling */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Minimum widths for tables to preserve layout integrity on small screens */
+.table-min-md {
+  min-width: 650px;
+}
+
+.table-min-lg {
+  min-width: 780px;
+}
+
+.table-min-order-items {
+  min-width: 580px;
+}
+
+/* Custom scrollbar for responsive tables */
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Responsive Action Header */
+.action-header {
+  gap: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .action-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Order timeline mobile adjustments */
+.timeline-container {
+  padding-left: 1.25rem;
+}
+
+/* Print styles for invoices / reports */
+@media print {
+  nav, footer, .btn, form, .modal, .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #fff !important;
+    padding: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .container, .container-fluid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .table-responsive {
+    overflow: visible !important;
+  }
+}

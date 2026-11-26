@@ -1,0 +1,169 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid px-3 px-md-4 py-3 py-md-4">
+  <%- include('../partials/alerts') %>
+
+  <!-- Header -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom gap-3">
+    <div>
+      <h2 class="h3 fw-bold mb-1">User &amp; Employee Management</h2>
+      <p class="text-muted small mb-0">Manage shop employees, assign roles (Item Manager, Order Manager, Shop Owner), and control access.</p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary w-100 w-sm-auto d-inline-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#createUserModal">
+        <i class="bi bi-person-plus-fill"></i>
+        <span>Add New Employee</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+      <h5 class="card-title fw-bold mb-0">System Users (<%= users.length %>)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-min-md">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created At</th>
+              <th class="text-end pe-3 pe-sm-4" style="width: 220px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length > 0) { %>
+              <% users.forEach((user, idx) => { %>
+                <tr>
+                  <td class="text-muted"><%= idx + 1 %></td>
+                  <td>
+                    <div class="fw-semibold text-break"><%= user.fullname %></div>
+                    <% if (currentUser._id.toString() === user._id.toString()) { %>
+                      <span class="badge bg-light text-primary border small">You (Current)</span>
+                    <% } %>
+                  </td>
+                  <td><code><%= user.username %></code></td>
+                  <td>
+                    <span class="badge 
+                      <%= user.userRole === 'Shop Owner' ? 'bg-danger' : (user.userRole === 'Item Manager' ? 'bg-info text-dark' : 'bg-success') %>">
+                      <%= user.userRole %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (user.isActive) { %>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-check-circle me-1"></i> Active
+                      </span>
+                    <% } else { %>
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                        <i class="bi bi-x-circle me-1"></i> Inactive
+                      </span>
+                    <% } %>
+                  </td>
+                  <td class="small text-muted text-nowrap"><%= formatDate(user.createdAt) %></td>
+                  <td class="text-end pe-3 pe-sm-4">
+                    <div class="btn-group">
+                      <!-- Activate / Deactivate Toggle -->
+                      <% if (currentUser._id.toString() !== user._id.toString()) { %>
+                        <form action="/users/<%= user._id %>/toggle-status" method="POST" class="d-inline">
+                          <button type="submit" class="btn btn-sm <%= user.isActive ? 'btn-outline-warning' : 'btn-outline-success' %>" title="<%= user.isActive ? 'Deactivate Account' : 'Activate Account' %>">
+                            <i class="bi <%= user.isActive ? 'bi-person-slash' : 'bi-person-check' %>"></i>
+                            <span class="d-none d-md-inline ms-1"><%= user.isActive ? 'Deactivate' : 'Activate' %></span>
+                          </button>
+                        </form>
+                      <% } %>
+
+                      <!-- Reset Password Modal Trigger -->
+                      <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#changePassModal<%= user._id %>" title="Reset Password">
+                        <i class="bi bi-key"></i>
+                        <span class="d-none d-md-inline ms-1">Password</span>
+                      </button>
+                    </div>
+
+                    <!-- Change Password Modal -->
+                    <div class="modal fade text-start" id="changePassModal<%= user._id %>" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <form action="/users/<%= user._id %>/change-password" method="POST">
+                            <div class="modal-header">
+                              <h5 class="modal-title fw-bold">Reset Password for <%= user.username %></h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                              <p class="small text-muted">Set a new password for employee <strong><%= user.fullname %></strong>.</p>
+                              <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Password</label>
+                                <input type="password" name="newPassword" class="form-control" placeholder="Minimum 6 characters" minlength="6" required>
+                              </div>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-primary fw-semibold">Update Password</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">No users found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form action="/users" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="createUserModalLabel">Add New Employee Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="fullname" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="fullname" name="fullname" placeholder="e.g. Sara Mohamed" required>
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label small fw-semibold">Username <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="username" name="username" placeholder="e.g. saram" required>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label small fw-semibold">Password <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="password" name="password" minlength="6" placeholder="At least 6 characters" required>
+          </div>
+          <div class="mb-3">
+            <label for="userRole" class="form-label small fw-semibold">Assigned Role <span class="text-danger">*</span></label>
+            <select class="form-select" id="userRole" name="userRole" required>
+              <option value="Item Manager">Item Manager (Product &amp; Category catalog)</option>
+              <option value="Order Manager" selected>Order Manager (Customer orders &amp; statuses)</option>
+              <option value="Shop Owner">Shop Owner (Full system access &amp; user management)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary fw-semibold">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

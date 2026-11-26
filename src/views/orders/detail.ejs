@@ -1,0 +1,166 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container px-3 px-md-4 py-3 py-md-4">
+  <%- include('../partials/alerts') %>
+
+  <!-- Top Action Bar -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom gap-3">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="h3 fw-bold mb-0">Order #<%= order._id.toString().slice(-6) %></h2>
+        <% const st = order.currentStatus; %>
+        <span class="badge fs-6 
+          <%= st === 'Completed' ? 'bg-success' : (st === 'In Progress' ? 'bg-primary' : (st === 'Pending' ? 'bg-warning text-dark' : 'bg-secondary')) %>">
+          <%= st %>
+        </span>
+      </div>
+      <p class="text-muted small mb-0 mt-1">Placed on <%= formatDate(order.orderDateTime) %></p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 w-100 w-sm-auto">
+      <a href="/orders" class="btn btn-outline-secondary btn-sm flex-fill flex-sm-grow-0">
+        <i class="bi bi-arrow-left me-1"></i> Back to Orders
+      </a>
+      <button onclick="window.print()" class="btn btn-outline-dark btn-sm flex-fill flex-sm-grow-0">
+        <i class="bi bi-printer me-1"></i> Print Order
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Customer and Products -->
+    <div class="col-12 col-lg-8">
+      
+      <!-- Customer Details Card -->
+      <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="card-title fw-bold mb-0 text-primary"><i class="bi bi-person me-2"></i>Customer Information</h5>
+        </div>
+        <div class="card-body p-3 p-sm-4">
+          <div class="row g-3">
+            <div class="col-12 col-sm-4">
+              <span class="text-muted small d-block">Customer Name</span>
+              <span class="fw-semibold text-break"><%= order.customer.customerName %></span>
+            </div>
+            <div class="col-12 col-sm-4">
+              <span class="text-muted small d-block">Phone Number</span>
+              <a href="tel:<%= order.customer.customerPhone %>" class="text-decoration-none fw-semibold">
+                <i class="bi bi-telephone me-1"></i><%= order.customer.customerPhone %>
+              </a>
+            </div>
+            <div class="col-12 col-sm-4">
+              <span class="text-muted small d-block">Delivery Address</span>
+              <span class="fw-semibold text-break"><%= order.customer.customerAddress %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products in Order -->
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="card-title fw-bold mb-0 text-primary"><i class="bi bi-box me-2"></i>Order Items</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 table-min-md">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th class="text-center" style="width: 100px;">Quantity</th>
+                  <th class="text-end" style="width: 120px;">Unit Price</th>
+                  <th class="text-end pe-3 pe-sm-4" style="width: 130px;">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% order.products.forEach(item => { %>
+                  <tr>
+                    <td>
+                      <div class="fw-semibold text-break"><%= item.productName %></div>
+                      <small class="text-muted text-break">ID: <%= item.productID %></small>
+                    </td>
+                    <td class="text-center fw-medium"><%= item.quanttity %></td>
+                    <td class="text-end text-nowrap"><%= formatCurrency(item.peicePrice) %></td>
+                    <td class="text-end pe-3 pe-sm-4 fw-bold text-nowrap"><%= formatCurrency(item.quanttity * item.peicePrice) %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <td colspan="3" class="text-end fw-bold fs-6">Grand Total:</td>
+                  <td class="text-end pe-3 pe-sm-4 fw-bold fs-5 text-success text-nowrap"><%= formatCurrency(order.totalAmount) %></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Status Management & Timeline -->
+    <div class="col-12 col-lg-4">
+      
+      <!-- Change Status Card -->
+      <% if (currentUser.userRole === 'Shop Owner' || currentUser.userRole === 'Order Manager') { %>
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="card-title fw-bold mb-0"><i class="bi bi-arrow-repeat me-2"></i>Update Order Status</h5>
+          </div>
+          <div class="card-body p-3 p-sm-4">
+            <form action="/orders/<%= order._id %>/status" method="POST">
+              <div class="mb-3">
+                <label for="statusName" class="form-label small fw-semibold text-muted">Select New Status</label>
+                <select name="statusName" id="statusName" class="form-select">
+                  <option value="Pending" <%= order.currentStatus === 'Pending' ? 'selected' : '' %>>Pending</option>
+                  <option value="In Progress" <%= order.currentStatus === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                  <option value="Completed" <%= order.currentStatus === 'Completed' ? 'selected' : '' %>>Completed</option>
+                  <option value="Cancelled" <%= order.currentStatus === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-check-circle me-1"></i> Update Status
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Status History Timeline -->
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="card-title fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Status History</h5>
+        </div>
+        <div class="card-body p-3 p-sm-4">
+          <% if (order.status && order.status.length > 0) { %>
+            <ul class="list-unstyled position-relative mb-0 ps-3 border-start border-2 border-primary ms-2 timeline-container">
+              <% order.status.slice().reverse().forEach((s, idx) => { %>
+                <li class="mb-3 position-relative">
+                  <div class="position-absolute translate-middle-x" style="left: -24px; top: 4px;">
+                    <span class="badge rounded-circle p-1 <%= idx === 0 ? 'bg-primary' : 'bg-secondary' %>">
+                      <i class="bi bi-dot fs-5"></i>
+                    </span>
+                  </div>
+                  <div>
+                    <span class="badge 
+                      <%= s.statusName === 'Completed' ? 'bg-success' : (s.statusName === 'In Progress' ? 'bg-primary' : (s.statusName === 'Pending' ? 'bg-warning text-dark' : 'bg-secondary')) %>">
+                      <%= s.statusName %>
+                    </span>
+                    <div class="small text-muted mt-1">
+                      <i class="bi bi-clock me-1"></i><%= formatDate(s.statusDateTime) %>
+                    </div>
+                  </div>
+                </li>
+              <% }); %>
+            </ul>
+          <% } else { %>
+            <div class="text-muted small">No status changes recorded.</div>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

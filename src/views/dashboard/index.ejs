@@ -1,0 +1,215 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid px-3 px-md-4 py-3 py-md-4">
+  <%- include('../partials/alerts') %>
+
+  <!-- Welcome Banner -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center pb-3 mb-4 border-bottom gap-3">
+    <div>
+      <h2 class="h3 fw-bold mb-1">Welcome back, <%= currentUser.fullname %>!</h2>
+      <p class="text-muted small mb-0">Role: <span class="badge bg-primary"><%= currentUser.userRole %></span> — Here is today's overview of your shop operations.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <% if (currentUser.userRole === 'Shop Owner' || currentUser.userRole === 'Item Manager') { %>
+        <a href="/products/new" class="btn btn-outline-primary btn-sm flex-fill flex-sm-grow-0">
+          <i class="bi bi-plus-lg me-1"></i> Add Product
+        </a>
+      <% } %>
+      <% if (currentUser.userRole === 'Shop Owner' || currentUser.userRole === 'Order Manager') { %>
+        <a href="/orders/new" class="btn btn-success btn-sm flex-fill flex-sm-grow-0">
+          <i class="bi bi-cart-plus me-1"></i> New Order
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- KPI Metric Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Total Products -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body d-flex align-items-center p-3 p-sm-4">
+          <div class="rounded-3 p-3 bg-primary bg-opacity-10 text-primary me-3 flex-shrink-0">
+            <i class="bi bi-box-seam fs-3"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-muted small fw-medium text-truncate">Total Products</div>
+            <div class="fs-4 fw-bold text-dark"><%= stats.totalProducts %></div>
+            <a href="/products" class="small text-decoration-none">View catalog &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Categories -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body d-flex align-items-center p-3 p-sm-4">
+          <div class="rounded-3 p-3 bg-info bg-opacity-10 text-info me-3 flex-shrink-0">
+            <i class="bi bi-tags fs-3"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-muted small fw-medium text-truncate">Categories</div>
+            <div class="fs-4 fw-bold text-dark"><%= stats.totalCategories %></div>
+            <a href="/categories" class="small text-decoration-none">Manage &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opened Orders -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body d-flex align-items-center p-3 p-sm-4">
+          <div class="rounded-3 p-3 bg-warning bg-opacity-10 text-warning me-3 flex-shrink-0">
+            <i class="bi bi-clock-history fs-3"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-muted small fw-medium text-truncate">Opened Orders</div>
+            <div class="fs-4 fw-bold text-dark"><%= stats.openedOrders %></div>
+            <a href="/orders/opened" class="small text-warning text-decoration-none fw-semibold">Process &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Revenue -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body d-flex align-items-center p-3 p-sm-4">
+          <div class="rounded-3 p-3 bg-success bg-opacity-10 text-success me-3 flex-shrink-0">
+            <i class="bi bi-currency-dollar fs-3"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-muted small fw-medium text-truncate">Completed Revenue</div>
+            <div class="fs-4 fw-bold text-dark"><%= formatCurrency(stats.totalRevenue) %></div>
+            <span class="small text-muted d-block text-truncate"><%= stats.completedOrders %> completed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Orders -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+          <h5 class="card-title fw-bold mb-0">Recent Customer Orders</h5>
+          <a href="/orders" class="btn btn-sm btn-outline-secondary">View All Orders</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-min-md">
+              <thead class="table-light">
+                <tr>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Products</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (recentOrders && recentOrders.length > 0) { %>
+                  <% recentOrders.forEach(order => { %>
+                    <tr>
+                      <td class="fw-semibold">#<%= order._id.toString().slice(-6) %></td>
+                      <td>
+                        <div class="fw-medium text-truncate" style="max-width: 140px;"><%= order.customer.customerName %></div>
+                        <div class="small text-muted"><%= order.customer.customerPhone %></div>
+                      </td>
+                      <td>
+                        <span class="badge bg-light text-dark border"><%= order.products.length %> item(s)</span>
+                      </td>
+                      <td class="fw-bold"><%= formatCurrency(order.totalAmount) %></td>
+                      <td>
+                        <% const st = order.currentStatus; %>
+                        <span class="badge 
+                          <%= st === 'Completed' ? 'bg-success' : (st === 'In Progress' ? 'bg-primary' : (st === 'Pending' ? 'bg-warning text-dark' : 'bg-secondary')) %>">
+                          <%= st %>
+                        </span>
+                      </td>
+                      <td class="small text-muted text-nowrap"><%= formatDate(order.orderDateTime) %></td>
+                      <td>
+                        <a href="/orders/<%= order._id %>" class="btn btn-sm btn-outline-primary">
+                          <i class="bi bi-eye"></i> View
+                        </a>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No orders placed yet.</td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Role Guide / Recent Products -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="card-title fw-bold mb-0">Role Capabilities</h5>
+        </div>
+        <div class="card-body p-3">
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge bg-danger mb-1">Shop Owner</span>
+                <div class="text-muted">Oversee system, manage employee accounts, activate/deactivate, access all reports and logs.</div>
+              </div>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge bg-info text-dark mb-1">Item Manager</span>
+                <div class="text-muted">Add, edit, delete products with photos and prices. Organize and update categories.</div>
+              </div>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge bg-success mb-1">Order Manager</span>
+                <div class="text-muted">View incoming customer orders, change status (Pending &rarr; In Progress &rarr; Completed), register manual orders.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Recently Added Products -->
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+          <h5 class="card-title fw-bold mb-0">Latest Products</h5>
+          <a href="/products" class="btn btn-sm btn-link p-0 text-decoration-none">Catalog</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <% if (recentProducts && recentProducts.length > 0) { %>
+              <% recentProducts.forEach(prod => { %>
+                <div class="list-group-item px-3 py-2 d-flex align-items-center gap-3">
+                  <img src="<%= prod.primaryPhoto %>" alt="<%= prod.productName %>" class="rounded object-fit-cover flex-shrink-0" style="width: 44px; height: 44px;" onerror="this.onerror=null; this.src='/images/default-product.svg';">
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="fw-medium text-truncate small"><%= prod.productName %></div>
+                    <div class="text-muted text-truncate" style="font-size: 0.75rem;"><%= prod.category.categoryName %></div>
+                  </div>
+                  <div class="fw-bold text-primary small text-nowrap"><%= formatCurrency(prod.price) %></div>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="p-3 text-center text-muted small">No products added yet.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,138 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid px-3 px-md-4 py-3 py-md-4">
+  <%- include('../partials/alerts') %>
+
+  <!-- Header -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom gap-3">
+    <div>
+      <h2 class="h3 fw-bold mb-1">Orders Performance Report</h2>
+      <p class="text-muted small mb-0">Analyze orders placed on specific days and filtered by specific or all statuses.</p>
+    </div>
+    <div class="d-flex gap-2 w-100 w-sm-auto">
+      <button onclick="window.print()" class="btn btn-outline-dark btn-sm w-100 w-sm-auto">
+        <i class="bi bi-printer me-1"></i> Print Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4 no-print">
+    <div class="card-body p-3 p-md-4">
+      <form action="/reports/orders" method="GET" class="row g-2 align-items-end">
+        <!-- Date filter -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label small fw-semibold text-muted mb-1">Select Specific Day</label>
+          <input type="date" name="date" class="form-control" value="<%= selectedDate %>">
+        </div>
+        <!-- Status filter -->
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label small fw-semibold text-muted mb-1">Status Type</label>
+          <select name="status" class="form-select">
+            <option value="all" <%= selectedStatus === 'all' ? 'selected' : '' %>>All Status Types</option>
+            <option value="Pending" <%= selectedStatus === 'Pending' ? 'selected' : '' %>>Pending</option>
+            <option value="In Progress" <%= selectedStatus === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+            <option value="Completed" <%= selectedStatus === 'Completed' ? 'selected' : '' %>>Completed</option>
+            <option value="Cancelled" <%= selectedStatus === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2 mt-2 mt-md-0">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-filter me-1"></i> Filter
+          </button>
+          <a href="/reports/orders" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Metric Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+        <div class="text-muted small">Filtered Day</div>
+        <div class="fs-5 fw-bold text-dark text-truncate"><%= selectedDate ? selectedDate : 'All Time' %></div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+        <div class="text-muted small">Total Orders</div>
+        <div class="fs-5 fw-bold text-primary"><%= totalOrdersCount %> order(s)</div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+        <div class="text-muted small">Total Order Value</div>
+        <div class="fs-5 fw-bold text-success"><%= formatCurrency(totalRevenue) %></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h5 class="card-title fw-bold mb-0">Detailed Order Records</h5>
+      <span class="badge bg-light text-dark border">Status: <%= selectedStatus %></span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-min-lg">
+          <thead class="table-light">
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Products</th>
+              <th>Order Total</th>
+              <th>Status</th>
+              <th>Order Timestamp</th>
+              <th class="text-end pe-3 no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (orders && orders.length > 0) { %>
+              <% orders.forEach(order => { %>
+                <tr>
+                  <td class="fw-bold text-nowrap">#<%= order._id.toString().slice(-6) %></td>
+                  <td>
+                    <div class="fw-semibold text-truncate d-inline-block" style="max-width: 140px;"><%= order.customer.customerName %></div>
+                    <small class="text-muted d-block text-truncate" style="max-width: 150px;"><%= order.customer.customerAddress %></small>
+                  </td>
+                  <td class="small text-muted text-nowrap"><%= order.customer.customerPhone %></td>
+                  <td>
+                    <ul class="list-unstyled mb-0 small">
+                      <% order.products.forEach(p => { %>
+                        <li class="text-nowrap">&bull; <%= p.productName %> (x<%= p.quanttity %>)</li>
+                      <% }); %>
+                    </ul>
+                  </td>
+                  <td class="fw-bold text-success text-nowrap"><%= formatCurrency(order.totalAmount) %></td>
+                  <td>
+                    <% const st = order.currentStatus; %>
+                    <span class="badge 
+                      <%= st === 'Completed' ? 'bg-success' : (st === 'In Progress' ? 'bg-primary' : (st === 'Pending' ? 'bg-warning text-dark' : 'bg-secondary')) %>">
+                      <%= st %>
+                    </span>
+                  </td>
+                  <td class="small text-muted text-nowrap"><%= formatDate(order.orderDateTime) %></td>
+                  <td class="text-end pe-3 no-print">
+                    <a href="/orders/<%= order._id %>" class="btn btn-sm btn-outline-primary text-nowrap">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="8" class="text-center py-5 text-muted">No orders found matching the filter criteria.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
